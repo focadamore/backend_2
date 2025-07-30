@@ -1,0 +1,8 @@
+# Virtual environment
+venv
+.venv/
+.idea
+__pycache__
+.env
+celerybeat-schedule.db
+.env-test
