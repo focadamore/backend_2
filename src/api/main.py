@@ -1,8 +1,8 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import APIRouter
 from fastapi.responses import HTMLResponse
 from pathlib import Path
 
-router = APIRouter(prefix="/hotels", tags=["Номера отелей"])
+router = APIRouter()
 
 
 @router.get("/", response_class=HTMLResponse)
