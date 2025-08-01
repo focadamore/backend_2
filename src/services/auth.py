@@ -8,7 +8,7 @@ from sqlalchemy.exc import NoResultFound
 from src.config import settings
 from src.database import async_session_maker
 from src.exceptions import ObjectAlreadyExistsException, UserNotFoundException, IncorrectPasswordException, \
-    UserAlreadyExistsException
+    UserAlreadyExistsException, MandatoryFieldsException
 from src.repositories.users import UsersRepository
 from src.schemas.users import UsersRegisterAdd, UsersAdd
 from src.services.base import BaseService
@@ -44,6 +44,8 @@ class AuthService(BaseService):
             self,
             data: UsersRegisterAdd
     ):
+        if not (data.password or data.email):
+            raise MandatoryFieldsException
         async with async_session_maker() as session:
             try:
                 user = await UsersRepository(session).get_user_with_hashed_password(email=data.email)
@@ -55,6 +57,8 @@ class AuthService(BaseService):
             return access_token
 
     async def register_user(self, data: UsersRegisterAdd):
+        if len(data.password) == 0:
+            raise MandatoryFieldsException
         hashed_password = self.hash_password(data.password)
         new_user_data = UsersAdd(email=data.email, hashed_password=hashed_password)
         async with async_session_maker() as session:

@@ -4,7 +4,8 @@ from fastapi import Body, APIRouter, Query
 
 from src.api.dependencies import DBDep
 from src.exceptions import InvalidDatesRangeException, RoomNotFoundHTTPException, \
-    HotelNotFoundException, HotelNotFoundHTTPException, InvalidDatesRangeHTTPException, RoomNotFoundException
+    HotelNotFoundException, HotelNotFoundHTTPException, InvalidDatesRangeHTTPException, RoomNotFoundException, \
+    ObjectNotFoundException, ForeignKeyException, ForeignKeyBookingsHTTPException
 from src.schemas.rooms import RoomsAddRequest, RoomsPatchRequest, Rooms
 from src.services.rooms import RoomService
 
@@ -47,7 +48,7 @@ async def add_room(
                     "description": "2-места, кондиционер, балкон",
                     "price": "10000",
                     "quantity": "4",
-                    "facilities_ids": [3, 4],
+                    "facilities_ids": [],
                 },
             },
             "2": {
@@ -57,7 +58,7 @@ async def add_room(
                     "description": "",
                     "price": "5000",
                     "quantity": "8",
-                    "facilities_ids": [],
+                    "facilities_ids": [3, 4],
                 },
             },
         }
@@ -74,8 +75,15 @@ async def add_room(
 
 @router.delete("/{hotel_id}/rooms/{room_id}", summary="Удаление номера")
 async def delete_room(db: DBDep, hotel_id: int, room_id: int):
-    data = RoomService(db).delete_room(room_id=room_id, hotel_id=hotel_id)
-    return {"data": data}
+    try:
+        room = await RoomService(db).delete_room(room_id=room_id, hotel_id=hotel_id)
+    except RoomNotFoundException:
+        raise RoomNotFoundHTTPException
+    except HotelNotFoundException:
+        raise HotelNotFoundHTTPException
+    except ForeignKeyException:
+        raise ForeignKeyBookingsHTTPException
+    return {"status": "OK", "deleted_data": room}
 
 
 @router.put("/{hotel_id}/rooms/{room_id}", summary="Изменение всех данных номера")

@@ -22,7 +22,7 @@ from src.api.images import router as router_images
 from src.api.main import router as router_main
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.DEBUG,
     format="%(asctime)s [%(levelname)s] [%(filename)s]-[%(funcName)s]: %(message)s"
 )
 

@@ -1,9 +1,13 @@
 from datetime import date
 
+from asyncpg import ForeignKeyViolationError
+from sqlalchemy.exc import IntegrityError
+
 from src.exceptions import RoomNotFoundException, ObjectNotFoundException, HotelNotFoundException, \
-    InvalidDatesRangeException
+    InvalidDatesRangeException, HotelNotFoundHTTPException, ForeignKeyException
 from src.schemas.facilities import RoomsFacilitiesAdd
-from src.schemas.rooms import RoomsAddRequest, RoomsAdd, RoomsPatchRequest
+from src.schemas.hotels import Hotels
+from src.schemas.rooms import RoomsAddRequest, RoomsAdd, RoomsPatchRequest, Rooms
 from src.services.base import BaseService
 
 
@@ -26,7 +30,7 @@ class RoomService(BaseService):
 
     async def get_room(self, hotel_id: int, room_id: int):
         try:
-            room_data = await self.db.rooms.get_one(room_id=room_id, hotel_id=hotel_id)
+            room_data: Rooms = await self.db.rooms.get_one(id=room_id, hotel_id=hotel_id)
         except ObjectNotFoundException:
             raise RoomNotFoundException
         return room_data
@@ -39,7 +43,7 @@ class RoomService(BaseService):
         try:
             await self.db.hotels.get_one(id=hotel_id)
         except ObjectNotFoundException as ex:
-            raise HotelNotFoundException from ex
+            raise HotelNotFoundHTTPException from ex
         _room_data = RoomsAdd(hotel_id=hotel_id, **room_data.model_dump())
         room = await self.db.rooms.add(_room_data)
         rooms_facilities_data = [
@@ -50,10 +54,23 @@ class RoomService(BaseService):
         await self.db.commit()
 
     async def delete_room(self, hotel_id: int, room_id: int):
-        check_room_exists = self.db.rooms.get_one_or_none(id=room_id, hotel_id=hotel_id)
-        await self.db.rooms.delete(id=room_id, hotel_id=hotel_id)
-        await self.db.commit()
-        return check_room_exists
+        try:
+            room: Rooms = await self.db.rooms.get_one(id=room_id)
+        except ObjectNotFoundException:
+            raise RoomNotFoundException
+        try:
+            await self.db.hotels.get_one(id=hotel_id)
+        except ObjectNotFoundException:
+            raise HotelNotFoundException
+        try:
+            await self.db.rooms.delete(id=room_id, hotel_id=hotel_id)
+            await self.db.commit()
+        except IntegrityError as ex:
+            if isinstance(ex.orig.__cause__, ForeignKeyViolationError):
+                raise ForeignKeyException from ex
+            else:
+                raise ex
+        return room
 
     async def change_room(self, hotel_id: int, room_id: int, room_data: RoomsAddRequest):
         _room_data = RoomsAdd(hotel_id=hotel_id, **room_data.model_dump())

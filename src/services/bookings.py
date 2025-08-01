@@ -1,4 +1,5 @@
-from src.exceptions import RoomNotFoundException, ObjectNotFoundException, NoFreeRoomsLeftException
+from src.exceptions import RoomNotFoundException, ObjectNotFoundException, NoFreeRoomsLeftException, \
+    InvalidDatesRangeException
 from src.schemas.bookings import BookingsAddRequest, BookingsAdd
 from src.schemas.rooms import Rooms
 from src.services.base import BaseService
@@ -14,6 +15,8 @@ class BookingService(BaseService):
         return bookings
 
     async def add_booking(self, user_id: int, bookings_data: BookingsAddRequest):
+        if bookings_data.date_to <= bookings_data.date_from:
+            raise InvalidDatesRangeException
         try:
             room: Rooms = await self.db.rooms.get_one(id=bookings_data.room_id)
         except ObjectNotFoundException:

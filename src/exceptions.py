@@ -12,6 +12,10 @@ class ObjectNotFoundException(NabronirovalException):
     detail = "Объект не найден"
 
 
+class MandatoryFieldsException(NabronirovalException):
+    detail = "Не заполнены обязательные поля"
+
+
 class UserNotFoundException(NabronirovalException):
     detail = "Пользователь не найден"
 
@@ -28,6 +32,14 @@ class IncorrectPasswordException(NabronirovalException):
     detail = "Некорректный пароль"
 
 
+class IncorrectExtensionException(NabronirovalException):
+    detail = "Некорректное расширение файла"
+
+
+class SizeTooLargeException(NabronirovalException):
+    detail = "Слишком большой размер файла"
+
+
 class NoFreeRoomsLeftException(NabronirovalException):
     detail = "Не осталось свободных номеров"
 
@@ -42,6 +54,14 @@ class UserAlreadyExistsException(NabronirovalException):
 
 class InvalidDatesRangeException(NabronirovalException):
     detail = "Дата заезда не может быть позже даты выезда"
+
+
+class EmptyTitleException(NabronirovalException):
+    detail = "Не заполнено описание"
+
+
+class ForeignKeyException(NabronirovalException):
+    detail = "Нарушение внешнего ключа"
 
 
 class NabronirovalHTTPException(HTTPException):
@@ -67,6 +87,10 @@ class RoomNotFoundHTTPException(NabronirovalHTTPException):
     detail = "Номер не найден"
 
 
+class FacilityAlreadyExistsException(NabronirovalException):
+    detail = "Удобство с таким описанием уже было создано ранее"
+
+
 class IncorrectPasswordHTTPException(NabronirovalHTTPException):
     status_code = 401
     detail = "Некорректный пароль или email"
@@ -79,9 +103,45 @@ class UserAlreadyExistsHTTPException(NabronirovalHTTPException):
 
 class InvalidDatesRangeHTTPException(NabronirovalHTTPException):
     status_code = 401
-    detail = "Дата заезда не может быть позже даты выезда"
+    detail = "Дата заезда должна быть раньше даты выезда"
 
 
 class NoFreeRoomsLeftHTTPException(NabronirovalHTTPException):
     status_code = 400
     detail = "Не осталось свободных номеров"
+
+
+class PasswordRequiredHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Не заполнен пароль"
+
+
+class LogoutHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Токен отсутствует. Logout не требуется"
+
+
+class EmptyTitleHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Не заполнено описание удобства"
+
+
+class FacilityAlreadyExistsHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Удобство с таким описанием уже было создано ранее"
+
+
+class IncorrectExtensionHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = (f"Некорректное расширение файла. Можно загружать только файлы:"
+              f" jpg, jpeg, png, gif, bmp")
+
+
+class SizeTooLargeHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Слишком большой размер файла (Max: 10MB)"
+
+
+class ForeignKeyBookingsHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "у Номера уже есть бронирования. Перед удалением номера необходимо удалить бронь(и)"

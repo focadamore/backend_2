@@ -1,9 +1,12 @@
-from fastapi import APIRouter, Response, Body
+import logging
+
+from fastapi import APIRouter, Response, Body, Request
 
 from src.api.dependencies import UserIdDep, DBDep
 from src.exceptions import UserNotFoundException, UserNotFoundHTTPException, \
     IncorrectPasswordException, IncorrectPasswordHTTPException, UserAlreadyExistsHTTPException, \
-    UserAlreadyExistsException
+    UserAlreadyExistsException, MandatoryFieldsException, LogoutHTTPException, \
+    PasswordRequiredHTTPException
 from src.schemas.users import UsersRegisterAdd
 from src.services.auth import AuthService
 
@@ -22,6 +25,8 @@ async def login_user(
 ):
     try:
         access_token = await AuthService(db).login_user(data)
+    except MandatoryFieldsException:
+        raise MandatoryFieldsHTTPException
     except UserNotFoundException:
         raise UserNotFoundHTTPException
     except IncorrectPasswordException:
@@ -36,6 +41,8 @@ async def register_user(data: UsersRegisterAdd, db: DBDep):
         await AuthService(db).register_user(data)
     except UserAlreadyExistsException:
         raise UserAlreadyExistsHTTPException
+    except MandatoryFieldsException:
+        raise PasswordRequiredHTTPException
     return {"status": 200}
 
 
@@ -46,6 +53,8 @@ async def get_me(user_id: UserIdDep, db: DBDep):
 
 
 @router.post("/logout", summary="Выход из системы")
-async def logout(response: Response):
+async def logout(request: Request, response: Response):
+    if not request.cookies.get("access_token"):
+        raise LogoutHTTPException
     response.delete_cookie("access_token")
     return {"status": 200}

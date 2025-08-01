@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from src.api.dependencies import DBDep, UserIdDep
 from src.exceptions import NoFreeRoomsLeftException, NoFreeRoomsLeftHTTPException, \
-    RoomNotFoundHTTPException, RoomNotFoundException
+    RoomNotFoundHTTPException, RoomNotFoundException, InvalidDatesRangeException, InvalidDatesRangeHTTPException
 from src.schemas.bookings import BookingsAddRequest
 from src.services.bookings import BookingService
 
@@ -28,4 +28,6 @@ async def add_booking(user_id: UserIdDep, db: DBDep, bookings_data: BookingsAddR
         raise RoomNotFoundHTTPException
     except NoFreeRoomsLeftException:
         raise NoFreeRoomsLeftHTTPException
+    except InvalidDatesRangeException:
+        raise InvalidDatesRangeHTTPException
     return {"status": "OK", "data": booking}
