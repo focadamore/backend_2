@@ -69,7 +69,7 @@ class RoomNotFoundHTTPException(NabronirovalHTTPException):
 
 class IncorrectPasswordHTTPException(NabronirovalHTTPException):
     status_code = 401
-    detail = "Некорректный пароль"
+    detail = "Некорректный пароль или email"
 
 
 class UserAlreadyExistsHTTPException(NabronirovalHTTPException):

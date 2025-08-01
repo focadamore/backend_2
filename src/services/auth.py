@@ -3,6 +3,8 @@ from passlib.context import CryptContext
 import jwt
 from datetime import datetime, timedelta, timezone
 
+from sqlalchemy.exc import NoResultFound
+
 from src.config import settings
 from src.database import async_session_maker
 from src.exceptions import ObjectAlreadyExistsException, UserNotFoundException, IncorrectPasswordException, \
@@ -43,8 +45,9 @@ class AuthService(BaseService):
             data: UsersRegisterAdd
     ):
         async with async_session_maker() as session:
-            user = await UsersRepository(session).get_user_with_hashed_password(email=data.email)
-            if not user:
+            try:
+                user = await UsersRepository(session).get_user_with_hashed_password(email=data.email)
+            except NoResultFound:
                 raise UserNotFoundException
             if not AuthService().verify_password(data.password, user.hashed_password):
                 raise IncorrectPasswordException
