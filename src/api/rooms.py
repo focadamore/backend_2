@@ -5,7 +5,9 @@ from fastapi import Body, APIRouter, Query
 from src.api.dependencies import DBDep
 from src.exceptions import InvalidDatesRangeException, RoomNotFoundHTTPException, \
     HotelNotFoundException, HotelNotFoundHTTPException, InvalidDatesRangeHTTPException, RoomNotFoundException, \
-    ObjectNotFoundException, ForeignKeyException, ForeignKeyBookingsHTTPException
+    ObjectNotFoundException, ForeignKeyException, ForeignKeyBookingsHTTPException, ForeignKeyFacilityHTTPException, \
+    ZeroOrNegativeQtyException, ZeroOrNegativeQtyHTTPException, ZeroOrNegativePriceException, \
+    ZeroOrNegativePriceHTTPException, EmptyTitleException, EmptyTitleRoomHTTPException
 from src.schemas.rooms import RoomsAddRequest, RoomsPatchRequest, Rooms
 from src.services.rooms import RoomService
 
@@ -69,6 +71,14 @@ async def add_room(
         room: Rooms = await RoomService(db).add_room(hotel_id, room_data)
     except HotelNotFoundException:
         raise HotelNotFoundHTTPException
+    except ForeignKeyException:
+        raise ForeignKeyFacilityHTTPException
+    except ZeroOrNegativeQtyException:
+        raise ZeroOrNegativeQtyHTTPException
+    except ZeroOrNegativePriceException:
+        raise ZeroOrNegativePriceHTTPException
+    except EmptyTitleException:
+        raise EmptyTitleRoomHTTPException
 
     return {"status": "OK", "data": room}
 
@@ -92,6 +102,10 @@ async def change_room(db: DBDep, hotel_id: int, room_id: int, room_data: RoomsAd
         await RoomService(db).change_room(hotel_id=hotel_id, room_id=room_id, room_data=room_data)
     except RoomNotFoundException:
         raise RoomNotFoundHTTPException
+    except HotelNotFoundException:
+        raise HotelNotFoundHTTPException
+    except ForeignKeyException:
+        raise ForeignKeyFacilityHTTPException
     return {"status": 200}
 
 
@@ -103,4 +117,8 @@ async def change_room_partially(
         await RoomService(db).change_room_partially(hotel_id=hotel_id, room_id=room_id, room_data=room_data)
     except RoomNotFoundException:
         raise RoomNotFoundHTTPException
+    except HotelNotFoundException:
+        raise HotelNotFoundHTTPException
+    except ForeignKeyException:
+        raise ForeignKeyFacilityHTTPException
     return {"status": 200}

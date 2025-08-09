@@ -64,6 +64,14 @@ class ForeignKeyException(NabronirovalException):
     detail = "Нарушение внешнего ключа"
 
 
+class ZeroOrNegativePriceException(NabronirovalException):
+    detail = "Значение цены должно быть больше нуля"
+
+
+class ZeroOrNegativeQtyException(NabronirovalException):
+    detail = "Значение количества комнат должно быть больше нуля"
+
+
 class NabronirovalHTTPException(HTTPException):
     status_code = 500
     detail = None
@@ -126,6 +134,11 @@ class EmptyTitleHTTPException(NabronirovalHTTPException):
     detail = "Не заполнено описание удобства"
 
 
+class EmptyTitleRoomHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Не заполнено описание номера"
+
+
 class FacilityAlreadyExistsHTTPException(NabronirovalHTTPException):
     status_code = 400
     detail = "Удобство с таким описанием уже было создано ранее"
@@ -145,3 +158,18 @@ class SizeTooLargeHTTPException(NabronirovalHTTPException):
 class ForeignKeyBookingsHTTPException(NabronirovalHTTPException):
     status_code = 400
     detail = "у Номера уже есть бронирования. Перед удалением номера необходимо удалить бронь(и)"
+
+
+class ForeignKeyFacilityHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Введен id несуществующего удобства"
+
+
+class ZeroOrNegativePriceHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Цена должно быть больше нуля"
+
+
+class ZeroOrNegativeQtyHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Количество комнат должно быть больше нуля"

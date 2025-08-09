@@ -1,11 +1,11 @@
 from src.models.bookings import BookingsOrm
-from src.models.facilities import FacilitiesOrm
+from src.models.facilities import FacilitiesOrm, RoomsFacilitiesOrm
 from src.models.hotels import HotelsOrm
 from src.models.rooms import RoomsOrm
 from src.models.users import UsersOrm
 from src.repositories.mappers.base import DataMapper
 from src.schemas.bookings import Bookings
-from src.schemas.facilities import Facilities
+from src.schemas.facilities import Facilities, RoomsFacilities
 from src.schemas.hotels import Hotels
 from src.schemas.rooms import Rooms
 from src.schemas.users import Users
@@ -29,6 +29,11 @@ class BookingsDataMapper(DataMapper):
 class FacilitiesDataMapper(DataMapper):
     db_model = FacilitiesOrm
     schema = Facilities
+
+
+class RoomsFacilitiesDataMapper(DataMapper):
+    db_model = RoomsFacilitiesOrm
+    schema = RoomsFacilities
 
 
 class UsersDataMapper(DataMapper):
