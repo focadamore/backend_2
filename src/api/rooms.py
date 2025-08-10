@@ -104,6 +104,12 @@ async def change_room(db: DBDep, hotel_id: int, room_id: int, room_data: RoomsAd
         raise RoomNotFoundHTTPException
     except HotelNotFoundException:
         raise HotelNotFoundHTTPException
+    except ZeroOrNegativeQtyException:
+        raise ZeroOrNegativeQtyHTTPException
+    except ZeroOrNegativePriceException:
+        raise ZeroOrNegativePriceHTTPException
+    except EmptyTitleException:
+        raise EmptyTitleRoomHTTPException
     except ForeignKeyException:
         raise ForeignKeyFacilityHTTPException
     return {"status": 200}
@@ -119,6 +125,12 @@ async def change_room_partially(
         raise RoomNotFoundHTTPException
     except HotelNotFoundException:
         raise HotelNotFoundHTTPException
+    except ZeroOrNegativeQtyException:
+        raise ZeroOrNegativeQtyHTTPException
+    except ZeroOrNegativePriceException:
+        raise ZeroOrNegativePriceHTTPException
+    except EmptyTitleException:
+        raise EmptyTitleRoomHTTPException
     except ForeignKeyException:
         raise ForeignKeyFacilityHTTPException
     return {"status": 200}

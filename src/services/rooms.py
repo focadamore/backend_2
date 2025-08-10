@@ -95,7 +95,13 @@ class RoomService(BaseService):
             await self.db.hotels.get_one(id=hotel_id)
         except ObjectNotFoundException:
             raise HotelNotFoundException
+        if not room_data.title:
+            raise EmptyTitleException
         _room_data = RoomsAdd(hotel_id=hotel_id, **room_data.model_dump())
+        if _room_data.price <= 0:
+            raise ZeroOrNegativePriceException
+        elif _room_data.quantity <= 0:
+            raise ZeroOrNegativeQtyException
         await self.db.rooms.edit(id=room_id, data=_room_data)
         await self.db.rooms_facilities.delete(room_id=room_id)
         rooms_facilities_data = [
@@ -121,8 +127,13 @@ class RoomService(BaseService):
             await self.db.hotels.get_one(id=hotel_id)
         except ObjectNotFoundException:
             raise HotelNotFoundException
-
+        if not room_data.title:
+            raise EmptyTitleException
         _room_data = RoomsAdd(hotel_id=hotel_id, **room_data.model_dump())
+        if _room_data.price <= 0:
+            raise ZeroOrNegativePriceException
+        elif _room_data.quantity <= 0:
+            raise ZeroOrNegativeQtyException
         await self.db.rooms.edit(id=room_id, data=_room_data)
 
         current_facilities = await self.db.rooms_facilities.get_all(room_id=room_id)

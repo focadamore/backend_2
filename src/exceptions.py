@@ -148,17 +148,17 @@ class EmptyTitleHTTPException(NabronirovalHTTPException):
 
 class EmptyTitleHotelHTTPException(NabronirovalHTTPException):
     status_code = 400
-    detail = "Не заполнено описание отеля"
+    detail = "Не заполнено название отеля"
 
 
 class EmptyTitleRoomHTTPException(NabronirovalHTTPException):
     status_code = 400
-    detail = "Не заполнено описание номера"
+    detail = "Не заполнено название номера"
 
 
 class FacilityAlreadyExistsHTTPException(NabronirovalHTTPException):
     status_code = 400
-    detail = "Удобство с таким описанием уже было создано ранее"
+    detail = "Удобство с таким названием уже было создано ранее"
 
 
 class IncorrectExtensionHTTPException(NabronirovalHTTPException):
