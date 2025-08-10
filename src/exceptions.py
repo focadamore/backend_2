@@ -52,8 +52,16 @@ class UserAlreadyExistsException(NabronirovalException):
     detail = "Пользователь уже существует"
 
 
+class HotelAlreadyExistsException(NabronirovalException):
+    detail = "Отель уже существует"
+
+
 class InvalidDatesRangeException(NabronirovalException):
     detail = "Дата заезда не может быть позже даты выезда"
+
+
+class EmptyLocationException(NabronirovalException):
+    detail = "Не заполнен адрес"
 
 
 class EmptyTitleException(NabronirovalException):
@@ -70,6 +78,10 @@ class ZeroOrNegativePriceException(NabronirovalException):
 
 class ZeroOrNegativeQtyException(NabronirovalException):
     detail = "Значение количества комнат должно быть больше нуля"
+
+
+class EmptyDataException(NabronirovalException):
+    detail = "Должно быть указано хотя бы одно поле для изменения"
 
 
 class NabronirovalHTTPException(HTTPException):
@@ -134,6 +146,11 @@ class EmptyTitleHTTPException(NabronirovalHTTPException):
     detail = "Не заполнено описание удобства"
 
 
+class EmptyTitleHotelHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Не заполнено описание отеля"
+
+
 class EmptyTitleRoomHTTPException(NabronirovalHTTPException):
     status_code = 400
     detail = "Не заполнено описание номера"
@@ -173,3 +190,23 @@ class ZeroOrNegativePriceHTTPException(NabronirovalHTTPException):
 class ZeroOrNegativeQtyHTTPException(NabronirovalHTTPException):
     status_code = 400
     detail = "Количество комнат должно быть больше нуля"
+
+
+class EmptyLocationHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Не заполнен адрес отеля"
+
+
+class HotelAlreadyExistsHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Отель c таким названием уже существует"
+
+
+class EmptyDataHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Должно быть указано хотя бы одно поле для изменения"
+
+
+class ForeignKeyHotelHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Нельзя удалить отель у которого есть номера, бронирования"

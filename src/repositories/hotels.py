@@ -42,3 +42,8 @@ class HotelsRepository(BaseRepository):
         result = await self.session.execute(query)
 
         return [self.mapper.map_to_domain_entity(hotel) for hotel in result.scalars().all()]
+
+    async def get_one_or_none_lower(self, title: int):
+        query = select(self.model).where(func.lower(self.model.title) == func.lower(title))
+        result = await self.session.execute(query)
+        return [self.mapper.map_to_domain_entity(hotel) for hotel in result.scalars().all()]

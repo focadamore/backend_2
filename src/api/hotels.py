@@ -3,7 +3,10 @@ from datetime import date
 from fastapi import Body, Query, APIRouter, HTTPException
 
 from src.api.dependencies import PaginationDep, DBDep
-from src.exceptions import InvalidDatesRangeException, ObjectNotFoundException
+from src.exceptions import InvalidDatesRangeException, ObjectNotFoundException, EmptyLocationException, \
+    EmptyLocationHTTPException, EmptyTitleException, EmptyTitleHotelHTTPException, HotelAlreadyExistsException, \
+    HotelAlreadyExistsHTTPException, HotelNotFoundException, HotelNotFoundHTTPException, EmptyDataException, \
+    EmptyDataHTTPException, ForeignKeyException, ForeignKeyHotelHTTPException
 from src.schemas.hotels import HotelsAdd, HotelsPatch
 from src.services.hotels import HotelService
 
@@ -57,23 +60,55 @@ async def add_hotel(
             }
         ),
 ):
-    hotel = await HotelService(db).add_hotel(hotel_data)
+    try:
+        hotel = await HotelService(db).add_hotel(hotel_data)
+    except EmptyLocationException:
+        raise EmptyLocationHTTPException
+    except EmptyTitleException:
+        raise EmptyTitleHotelHTTPException
+    except HotelAlreadyExistsException:
+        raise HotelAlreadyExistsHTTPException
     return {"status": "OK", "data": hotel}
 
 
 @router.delete("/{hotel_id}", summary="Удаление отеля")
 async def delete_hotel(db: DBDep, hotel_id: int):
-    await HotelService(db).delete_hotel(hotel_id)
+    try:
+        await HotelService(db).delete_hotel(hotel_id)
+    except HotelNotFoundException:
+        raise HotelNotFoundHTTPException
+    except ForeignKeyException:
+        raise ForeignKeyHotelHTTPException
     return {"status": 200}
 
 
 @router.put("/{hotel_id}", summary="Изменение всех данных отеля")
 async def change_hotel(db: DBDep, hotel_id: int, hotel_data: HotelsAdd):
-    await HotelService(db).change_hotel(hotel_id, hotel_data)
+    try:
+        await HotelService(db).change_hotel(hotel_id, hotel_data)
+    except HotelNotFoundException:
+        raise HotelNotFoundHTTPException
+    except HotelAlreadyExistsException:
+        raise HotelAlreadyExistsHTTPException
+    except EmptyTitleException:
+        raise EmptyTitleHotelHTTPException
+    except EmptyLocationException:
+        raise EmptyLocationHTTPException
     return {"status": 200}
 
 
 @router.patch("/{hotel_id}", summary="Изменение одного или нескольких тэгов отеля")
 async def change_hotel_partially(db: DBDep, hotel_id: int, hotel_data: HotelsPatch):
-    await HotelService(db).change_hotel_partially(hotel_id, hotel_data)
+    try:
+        await HotelService(db).change_hotel_partially(hotel_id, hotel_data)
+    except HotelNotFoundException:
+        raise HotelNotFoundHTTPException
+    except HotelAlreadyExistsException:
+        raise HotelAlreadyExistsHTTPException
+    except EmptyDataException:
+        raise EmptyDataHTTPException
+    except EmptyTitleException:
+        raise EmptyTitleHotelHTTPException
+    except EmptyLocationException:
+        raise EmptyLocationHTTPException
     return {"status": 200}
