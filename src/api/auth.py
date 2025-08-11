@@ -1,5 +1,3 @@
-import logging
-
 from fastapi import APIRouter, Response, Body, Request
 
 from src.api.dependencies import UserIdDep, DBDep
