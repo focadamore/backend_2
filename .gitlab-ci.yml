@@ -14,5 +14,5 @@ deploy-job:
   stage: deploy
   environment: production
   script:
-    - docker compose -f docker-compose-ci.yml up -d
+    - docker compose -f docker-compose-ci.yml up --build -d
     - docker exec booking_nginx nginx -s reload
