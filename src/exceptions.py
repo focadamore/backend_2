@@ -210,3 +210,8 @@ class EmptyDataHTTPException(NabronirovalHTTPException):
 class ForeignKeyHotelHTTPException(NabronirovalHTTPException):
     status_code = 400
     detail = "Нельзя удалить отель у которого есть номера, бронирования"
+
+
+class MandatoryFieldsHTTPException(NabronirovalHTTPException):
+    status_code = 400
+    detail = "Не заполнены обязательные поля"

@@ -4,14 +4,14 @@ from src.api.dependencies import UserIdDep, DBDep
 from src.exceptions import UserNotFoundException, UserNotFoundHTTPException, \
     IncorrectPasswordException, IncorrectPasswordHTTPException, UserAlreadyExistsHTTPException, \
     UserAlreadyExistsException, MandatoryFieldsException, LogoutHTTPException, \
-    PasswordRequiredHTTPException
+    PasswordRequiredHTTPException, MandatoryFieldsHTTPException
 from src.schemas.users import UsersRegisterAdd
 from src.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["Аутентификация и авторизация"])
 
 
-@router.post("/login", summary="Аутентификация")
+@router.post("/login", summary="👨‍💻 Мой профиль")
 async def login_user(
         db: DBDep,
         response: Response,
