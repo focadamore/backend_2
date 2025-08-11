@@ -11,7 +11,7 @@ from src.services.auth import AuthService
 router = APIRouter(prefix="/auth", tags=["Аутентификация и авторизация"])
 
 
-@router.post("/login", summary="👨‍💻 Мой профиль")
+@router.post("/login", summary="Аутентификация")
 async def login_user(
         db: DBDep,
         response: Response,
@@ -44,7 +44,7 @@ async def register_user(data: UsersRegisterAdd, db: DBDep):
     return {"status": 200}
 
 
-@router.get("/me", summary="тест Requests")
+@router.get("/me", summary="👨‍💻 Мой профиль")
 async def get_me(user_id: UserIdDep, db: DBDep):
     user = await AuthService(db).get_me(user_id)
     return user
