@@ -23,7 +23,7 @@ from src.api.main import router as router_main
 
 logging.basicConfig(
     level=logging.DEBUG,
-    format="%(asctime)s [%(levelname)s] [%(filename)s]-[%(funcName)s]: %(message)s"
+    format="%(asctime)s [%(levelname)s] [%(filename)s]-[%(funcName)s]: %(message)s",
 )
 
 

@@ -1,5 +1,3 @@
-from fastapi import HTTPException
-
 from src.exceptions import EmptyTitleException, FacilityAlreadyExistsException
 from src.schemas.facilities import Facilities, FacilitiesAdd
 from src.services.base import BaseService

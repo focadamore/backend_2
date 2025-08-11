@@ -53,7 +53,6 @@ class BaseRepository:
             else:
                 raise ex
 
-
     async def add_bulk(self, data: list[BaseModel]):
         add_data_stmt = insert(self.model).values([item.model_dump() for item in data])
         await self.session.execute(add_data_stmt)

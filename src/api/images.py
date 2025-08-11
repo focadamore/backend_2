@@ -1,7 +1,11 @@
 from fastapi import APIRouter, UploadFile
 
-from src.exceptions import IncorrectExtensionHTTPException, IncorrectExtensionException, SizeTooLargeException, \
-    SizeTooLargeHTTPException
+from src.exceptions import (
+    IncorrectExtensionHTTPException,
+    IncorrectExtensionException,
+    SizeTooLargeException,
+    SizeTooLargeHTTPException,
+)
 from src.services.images import ImageService
 
 router = APIRouter(prefix="/images", tags=["Изображения"])

@@ -8,11 +8,11 @@ from src.services.base import BaseService
 
 
 class ImageService(BaseService):
-    ALLOWED_IMAGE_TYPES = {'jpg', 'jpeg', 'png', 'gif', 'bmp'}
+    ALLOWED_IMAGE_TYPES = {"jpg", "jpeg", "png", "gif", "bmp"}
     MAX_FILE_SIZE = 10 * 1024 * 1024
 
     def _get_file_extension(self, filename: str) -> str:
-        return filename.split('.')[-1].lower() if '.' in filename else ''
+        return filename.split(".")[-1].lower() if "." in filename else ""
 
     def upload_image(self, file: UploadFile):
         if file.size > self.MAX_FILE_SIZE:

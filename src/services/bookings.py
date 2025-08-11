@@ -1,5 +1,9 @@
-from src.exceptions import RoomNotFoundException, ObjectNotFoundException, NoFreeRoomsLeftException, \
-    InvalidDatesRangeException
+from src.exceptions import (
+    RoomNotFoundException,
+    ObjectNotFoundException,
+    NoFreeRoomsLeftException,
+    InvalidDatesRangeException,
+)
 from src.schemas.bookings import BookingsAddRequest, BookingsAdd
 from src.schemas.rooms import Rooms
 from src.services.base import BaseService

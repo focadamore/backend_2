@@ -1,10 +1,18 @@
 from fastapi import APIRouter, Response, Body, Request
 
 from src.api.dependencies import UserIdDep, DBDep
-from src.exceptions import UserNotFoundException, UserNotFoundHTTPException, \
-    IncorrectPasswordException, IncorrectPasswordHTTPException, UserAlreadyExistsHTTPException, \
-    UserAlreadyExistsException, MandatoryFieldsException, LogoutHTTPException, \
-    PasswordRequiredHTTPException, MandatoryFieldsHTTPException
+from src.exceptions import (
+    UserNotFoundException,
+    UserNotFoundHTTPException,
+    IncorrectPasswordException,
+    IncorrectPasswordHTTPException,
+    UserAlreadyExistsHTTPException,
+    UserAlreadyExistsException,
+    MandatoryFieldsException,
+    LogoutHTTPException,
+    PasswordRequiredHTTPException,
+    MandatoryFieldsHTTPException,
+)
 from src.schemas.users import UsersRegisterAdd
 from src.services.auth import AuthService
 
@@ -13,13 +21,13 @@ router = APIRouter(prefix="/auth", tags=["Аутентификация и авт
 
 @router.post("/login", summary="Аутентификация")
 async def login_user(
-        db: DBDep,
-        response: Response,
-        data: UsersRegisterAdd = Body(
-            openapi_examples={
-                "1": {"summary": "Я", "value": {"email": "me@mail.ru", "password": "123"}}
-            }
-        ),
+    db: DBDep,
+    response: Response,
+    data: UsersRegisterAdd = Body(
+        openapi_examples={
+            "1": {"summary": "Я", "value": {"email": "me@mail.ru", "password": "123"}}
+        }
+    ),
 ):
     try:
         access_token = await AuthService(db).login_user(data)

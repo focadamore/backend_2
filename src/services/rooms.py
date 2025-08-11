@@ -3,27 +3,27 @@ from datetime import date
 from asyncpg import ForeignKeyViolationError
 from sqlalchemy.exc import IntegrityError
 
-from src.exceptions import RoomNotFoundException, ObjectNotFoundException, HotelNotFoundException, \
-    InvalidDatesRangeException, HotelNotFoundHTTPException, ForeignKeyException, \
-    ZeroOrNegativePriceException, ZeroOrNegativeQtyException, EmptyTitleException
+from src.exceptions import (
+    RoomNotFoundException,
+    ObjectNotFoundException,
+    HotelNotFoundException,
+    InvalidDatesRangeException,
+    HotelNotFoundHTTPException,
+    ForeignKeyException,
+    ZeroOrNegativePriceException,
+    ZeroOrNegativeQtyException,
+    EmptyTitleException,
+)
 from src.schemas.facilities import RoomsFacilitiesAdd
-from src.schemas.hotels import Hotels
 from src.schemas.rooms import RoomsAddRequest, RoomsAdd, RoomsPatchRequest, Rooms
 from src.services.base import BaseService
 
 
 class RoomService(BaseService):
-    async def get_rooms(
-            self,
-            hotel_id: int,
-            date_from: date,
-            date_to: date
-    ):
+    async def get_rooms(self, hotel_id: int, date_from: date, date_to: date):
         try:
             rooms_data = await self.db.rooms.get_filtered_by_time(
-                hotel_id=hotel_id,
-                date_from=date_from,
-                date_to=date_to
+                hotel_id=hotel_id, date_from=date_from, date_to=date_to
             )
         except InvalidDatesRangeException as ex:
             raise InvalidDatesRangeException from ex
@@ -36,11 +36,7 @@ class RoomService(BaseService):
             raise RoomNotFoundException
         return room_data
 
-    async def add_room(
-            self,
-            hotel_id: int,
-            room_data: RoomsAddRequest
-    ):
+    async def add_room(self, hotel_id: int, room_data: RoomsAddRequest):
         if not room_data.title:
             raise EmptyTitleException
         try:
@@ -54,7 +50,8 @@ class RoomService(BaseService):
             raise ZeroOrNegativeQtyException
         room = await self.db.rooms.add(_room_data)
         rooms_facilities_data = [
-            RoomsFacilitiesAdd(room_id=room.id, facility_id=f_id) for f_id in room_data.facilities_ids
+            RoomsFacilitiesAdd(room_id=room.id, facility_id=f_id)
+            for f_id in room_data.facilities_ids
         ]
         if rooms_facilities_data:
             try:
@@ -88,7 +85,7 @@ class RoomService(BaseService):
 
     async def change_room(self, hotel_id: int, room_id: int, room_data: RoomsAddRequest):
         try:
-            room: Rooms = await self.db.rooms.get_one(id=room_id)
+            await self.db.rooms.get_one(id=room_id)
         except ObjectNotFoundException:
             raise RoomNotFoundException
         try:
@@ -105,7 +102,8 @@ class RoomService(BaseService):
         await self.db.rooms.edit(id=room_id, data=_room_data)
         await self.db.rooms_facilities.delete(room_id=room_id)
         rooms_facilities_data = [
-            RoomsFacilitiesAdd(room_id=room_id, facility_id=f_id) for f_id in room_data.facilities_ids
+            RoomsFacilitiesAdd(room_id=room_id, facility_id=f_id)
+            for f_id in room_data.facilities_ids
         ]
         try:
             await self.db.rooms_facilities.add_bulk(rooms_facilities_data)
@@ -117,10 +115,10 @@ class RoomService(BaseService):
         await self.db.commit()
 
     async def change_room_partially(
-            self, hotel_id: int, room_id: int, room_data: RoomsPatchRequest
+        self, hotel_id: int, room_id: int, room_data: RoomsPatchRequest
     ):
         try:
-            room: Rooms = await self.db.rooms.get_one(id=room_id)
+            await self.db.rooms.get_one(id=room_id)
         except ObjectNotFoundException:
             raise RoomNotFoundException
         try:

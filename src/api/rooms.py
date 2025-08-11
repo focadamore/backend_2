@@ -3,11 +3,23 @@ from datetime import date
 from fastapi import Body, APIRouter, Query
 
 from src.api.dependencies import DBDep
-from src.exceptions import InvalidDatesRangeException, RoomNotFoundHTTPException, \
-    HotelNotFoundException, HotelNotFoundHTTPException, InvalidDatesRangeHTTPException, RoomNotFoundException, \
-    ObjectNotFoundException, ForeignKeyException, ForeignKeyBookingsHTTPException, ForeignKeyFacilityHTTPException, \
-    ZeroOrNegativeQtyException, ZeroOrNegativeQtyHTTPException, ZeroOrNegativePriceException, \
-    ZeroOrNegativePriceHTTPException, EmptyTitleException, EmptyTitleRoomHTTPException
+from src.exceptions import (
+    InvalidDatesRangeException,
+    RoomNotFoundHTTPException,
+    HotelNotFoundException,
+    HotelNotFoundHTTPException,
+    InvalidDatesRangeHTTPException,
+    RoomNotFoundException,
+    ForeignKeyException,
+    ForeignKeyBookingsHTTPException,
+    ForeignKeyFacilityHTTPException,
+    ZeroOrNegativeQtyException,
+    ZeroOrNegativeQtyHTTPException,
+    ZeroOrNegativePriceException,
+    ZeroOrNegativePriceHTTPException,
+    EmptyTitleException,
+    EmptyTitleRoomHTTPException,
+)
 from src.schemas.rooms import RoomsAddRequest, RoomsPatchRequest, Rooms
 from src.services.rooms import RoomService
 
@@ -22,8 +34,10 @@ async def get_rooms(
     date_to: date = Query(example="2025-07-10"),
 ):
     try:
-        rooms_data = await RoomService(db).get_rooms(hotel_id=hotel_id, date_from=date_from, date_to=date_to)
-    except InvalidDatesRangeException as ex:
+        rooms_data = await RoomService(db).get_rooms(
+            hotel_id=hotel_id, date_from=date_from, date_to=date_to
+        )
+    except InvalidDatesRangeException:
         raise InvalidDatesRangeHTTPException
     return rooms_data
 
@@ -66,7 +80,6 @@ async def add_room(
         }
     ),
 ):
-
     try:
         room: Rooms = await RoomService(db).add_room(hotel_id, room_data)
     except HotelNotFoundException:
@@ -120,7 +133,9 @@ async def change_room_partially(
     db: DBDep, hotel_id: int, room_id: int, room_data: RoomsPatchRequest
 ):
     try:
-        await RoomService(db).change_room_partially(hotel_id=hotel_id, room_id=room_id, room_data=room_data)
+        await RoomService(db).change_room_partially(
+            hotel_id=hotel_id, room_id=room_id, room_data=room_data
+        )
     except RoomNotFoundException:
         raise RoomNotFoundHTTPException
     except HotelNotFoundException:

@@ -1,8 +1,14 @@
 from fastapi import APIRouter
 
 from src.api.dependencies import DBDep, UserIdDep
-from src.exceptions import NoFreeRoomsLeftException, NoFreeRoomsLeftHTTPException, \
-    RoomNotFoundHTTPException, RoomNotFoundException, InvalidDatesRangeException, InvalidDatesRangeHTTPException
+from src.exceptions import (
+    NoFreeRoomsLeftException,
+    NoFreeRoomsLeftHTTPException,
+    RoomNotFoundHTTPException,
+    RoomNotFoundException,
+    InvalidDatesRangeException,
+    InvalidDatesRangeHTTPException,
+)
 from src.schemas.bookings import BookingsAddRequest
 from src.services.bookings import BookingService
 

@@ -7,8 +7,13 @@ from sqlalchemy.exc import NoResultFound
 
 from src.config import settings
 from src.database import async_session_maker
-from src.exceptions import ObjectAlreadyExistsException, UserNotFoundException, IncorrectPasswordException, \
-    UserAlreadyExistsException, MandatoryFieldsException
+from src.exceptions import (
+    ObjectAlreadyExistsException,
+    UserNotFoundException,
+    IncorrectPasswordException,
+    UserAlreadyExistsException,
+    MandatoryFieldsException,
+)
 from src.repositories.users import UsersRepository
 from src.schemas.users import UsersRegisterAdd, UsersAdd
 from src.services.base import BaseService
@@ -40,15 +45,14 @@ class AuthService(BaseService):
         except jwt.exceptions.DecodeError:
             raise HTTPException(status_code=400, detail="Ошибка декодировки токена")
 
-    async def login_user(
-            self,
-            data: UsersRegisterAdd
-    ):
+    async def login_user(self, data: UsersRegisterAdd):
         if not (data.password or data.email):
             raise MandatoryFieldsException
         async with async_session_maker() as session:
             try:
-                user = await UsersRepository(session).get_user_with_hashed_password(email=data.email)
+                user = await UsersRepository(session).get_user_with_hashed_password(
+                    email=data.email
+                )
             except NoResultFound:
                 raise UserNotFoundException
             if not AuthService().verify_password(data.password, user.hashed_password):

@@ -163,8 +163,7 @@ class FacilityAlreadyExistsHTTPException(NabronirovalHTTPException):
 
 class IncorrectExtensionHTTPException(NabronirovalHTTPException):
     status_code = 400
-    detail = (f"Некорректное расширение файла. Можно загружать только файлы:"
-              f" jpg, jpeg, png, gif, bmp")
+    detail = "Некорректное расширение файла. Можно загружать только файлы: jpg, jpeg, png, gif, bmp"
 
 
 class SizeTooLargeHTTPException(NabronirovalHTTPException):

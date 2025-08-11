@@ -3,10 +3,22 @@ from datetime import date
 from fastapi import Body, Query, APIRouter, HTTPException
 
 from src.api.dependencies import PaginationDep, DBDep
-from src.exceptions import InvalidDatesRangeException, ObjectNotFoundException, EmptyLocationException, \
-    EmptyLocationHTTPException, EmptyTitleException, EmptyTitleHotelHTTPException, HotelAlreadyExistsException, \
-    HotelAlreadyExistsHTTPException, HotelNotFoundException, HotelNotFoundHTTPException, EmptyDataException, \
-    EmptyDataHTTPException, ForeignKeyException, ForeignKeyHotelHTTPException
+from src.exceptions import (
+    InvalidDatesRangeException,
+    ObjectNotFoundException,
+    EmptyLocationException,
+    EmptyLocationHTTPException,
+    EmptyTitleException,
+    EmptyTitleHotelHTTPException,
+    HotelAlreadyExistsException,
+    HotelAlreadyExistsHTTPException,
+    HotelNotFoundException,
+    HotelNotFoundHTTPException,
+    EmptyDataException,
+    EmptyDataHTTPException,
+    ForeignKeyException,
+    ForeignKeyHotelHTTPException,
+)
 from src.schemas.hotels import HotelsAdd, HotelsPatch
 from src.services.hotels import HotelService
 
@@ -24,20 +36,16 @@ async def get_hotel(db: DBDep, hotel_id: int):
 
 @router.get("", summary="Просмотр всех отелей", description="Много много премного текста")
 async def get_hotels(
-        pagination: PaginationDep,
-        db: DBDep,
-        title: str | None = Query(None, description="название отеля"),
-        location: str | None = Query(None, description="локация отеля"),
-        date_from: date = Query(examples=["2025-06-29"]),
-        date_to: date = Query(examples=["2025-07-10"]),
+    pagination: PaginationDep,
+    db: DBDep,
+    title: str | None = Query(None, description="название отеля"),
+    location: str | None = Query(None, description="локация отеля"),
+    date_from: date = Query(examples=["2025-06-29"]),
+    date_to: date = Query(examples=["2025-07-10"]),
 ):
     try:
         hotel_data = await HotelService(db).get_filtered_by_time(
-            pagination,
-            title,
-            location,
-            date_from,
-            date_to
+            pagination, title, location, date_from, date_to
         )
         return hotel_data
     except InvalidDatesRangeException as ex:
@@ -46,19 +54,19 @@ async def get_hotels(
 
 @router.post("", summary="Добавление нового отеля")
 async def add_hotel(
-        db: DBDep,
-        hotel_data: HotelsAdd = Body(
-            openapi_examples={
-                "1": {
-                    "summary": "Дубай",
-                    "value": {"title": "Отель ХайСтар 4 звезды", "location": "Дубай, ул Центр 78"},
-                },
-                "2": {
-                    "summary": "Ялта",
-                    "value": {"title": "Отель Magic 3 звезды", "location": "Ялта, ул Набережная 6"},
-                },
-            }
-        ),
+    db: DBDep,
+    hotel_data: HotelsAdd = Body(
+        openapi_examples={
+            "1": {
+                "summary": "Дубай",
+                "value": {"title": "Отель ХайСтар 4 звезды", "location": "Дубай, ул Центр 78"},
+            },
+            "2": {
+                "summary": "Ялта",
+                "value": {"title": "Отель Magic 3 звезды", "location": "Ялта, ул Набережная 6"},
+            },
+        }
+    ),
 ):
     try:
         hotel = await HotelService(db).add_hotel(hotel_data)

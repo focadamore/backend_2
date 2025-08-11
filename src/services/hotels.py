@@ -3,20 +3,22 @@ from datetime import date
 from asyncpg import ForeignKeyViolationError
 from sqlalchemy.exc import IntegrityError
 
-from src.exceptions import EmptyTitleException, EmptyLocationException, HotelAlreadyExistsException, \
-    ObjectNotFoundException, HotelNotFoundException, EmptyDataException, ForeignKeyException
+from src.exceptions import (
+    EmptyTitleException,
+    EmptyLocationException,
+    HotelAlreadyExistsException,
+    ObjectNotFoundException,
+    HotelNotFoundException,
+    EmptyDataException,
+    ForeignKeyException,
+)
 from src.schemas.hotels import HotelsAdd, HotelsPatch
 from src.services.base import BaseService
 
 
 class HotelService(BaseService):
     async def get_filtered_by_time(
-            self,
-            pagination,
-            title: str | None,
-            location: str | None,
-            date_from: date,
-            date_to: date
+        self, pagination, title: str | None, location: str | None, date_from: date, date_to: date
     ):
         per_page = pagination.per_page or 5
         return await self.db.hotels.get_filtered_by_time(
@@ -81,9 +83,9 @@ class HotelService(BaseService):
         if check_hotel:
             raise HotelAlreadyExistsException
 
-        if hasattr(hotel_data, 'title') and hotel_data.title == "":
+        if hasattr(hotel_data, "title") and hotel_data.title == "":
             raise EmptyTitleException
-        if hasattr(hotel_data, 'location') and hotel_data.location == "":
+        if hasattr(hotel_data, "location") and hotel_data.location == "":
             raise EmptyLocationException
         if not hotel_data.model_dump(exclude_unset=True):
             raise EmptyDataException
